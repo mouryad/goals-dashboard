@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Goals — Mourya Dandu</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  color-scheme: light;
+  --ink: #0d0d0d;
+  --paper: #f5f2ed;
+  --cream: #ede9e2;
+  --accent: #c8a96e;
+  --accent-dim: rgba(200,169,110,0.15);
+  --muted: #8c8680;
+  --card: #ffffff;
+  --border: rgba(13,13,13,0.08);
+  --red: #c0392b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.4;
+}
+
+.app {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 0 0 80px;
+}
+
+/* ── Header ── */
+.header {
+  padding: 48px 24px 24px;
+  position: relative;
+}
+.header-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.header-title {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 38px;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  color: var(--ink);
+}
+.header-title em {
+  font-style: italic;
+  color: var(--muted);
+}
+.header-date {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 10px;
+  font-weight: 400;
+}
+
+/* ── Hero income card ── */
+.hero-card {
+  margin: 0 16px 12px;
+  background: var(--ink);
+  border-radius: 20px;
+  padding: 28px 28px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::after {
+  content: '';
+  position: absolute;
+  right: -30px;
+  top: -40px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,169,110,0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.hero-numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.hero-current {
+  font-family: 'DM Serif Display', serif;
+  font-size: 52px;
+  color: #fff;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+.hero-arrow {
+  font-size: 20px;
+  color: rgba(255,255,255,0.25);
+}
+.hero-target {
+  font-family: 'DM Serif Display', serif;
+  font-size: 52px;
+  color: var(--accent);
+  line-height: 1;
+  letter-spacing: -2px;
+}
+.hero-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  margin-top: -14px;
+  margin-bottom: 20px;
+}
+
+/* Progress ring + bar */
+.hero-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ring-wrap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+.ring-wrap svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 4; }
+.ring-fill { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round;
+  stroke-dasharray: 138; stroke-dashoffset: 88; /* 138*(1-0.36) = 88.3 */
+  transition: stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);
+}
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.hero-progress-text {}
+.hero-progress-pct {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+}
+.hero-progress-gap {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  margin-top: 1px;
+}
+
+/* ── Section label ── */
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 20px 24px 10px;
+}
+
+/* ── Chart card ── */
+.chart-card {
+  margin: 0 16px 12px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px 20px 16px;
+  border: 1px solid var(--border);
+}
+.chart-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+.chart-card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+.chart-card-badge {
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--accent-dim);
+  color: var(--accent);
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+.chart-wrap { height: 140px; position: relative; }
+
+/* ── Streams ── */
+.streams-card {
+  margin: 0 16px 12px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+}
+.stream-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--cream);
+}
+.stream-item:last-child { border-bottom: none; padding-bottom: 0; }
+.stream-item:first-child { padding-top: 0; }
+.stream-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+.stream-name { font-size: 13px; font-weight: 400; }
+.stream-amount { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+.track {
+  height: 3px;
+  background: var(--cream);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.track-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ink);
+  transform-origin: left;
+  animation: growBar 1s cubic-bezier(.4,0,.2,1) forwards;
+  transform: scaleX(0);
+}
+@keyframes growBar { to { transform: scaleX(1); } }
+
+/* ── Checklist ── */
+.checklist-card {
+  margin: 0 16px 12px;
+  background: var(--card);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.checklist-header {
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--cream);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.checklist-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+.checklist-progress-text {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--cream);
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.check-item:last-child { border-bottom: none; }
+.check-item:active { background: var(--cream); }
+.check-item.done .check-text { text-decoration: line-through; color: var(--muted); }
+.check-item.done .check-circle { background: var(--ink); border-color: var(--ink); }
+.check-item.done .check-circle::after { opacity: 1; }
+.check-circle {
+  width: 22px; height: 22px;
+  border: 1.5px solid #d0ccc5;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 1px;
+  position: relative;
+  transition: all 0.2s cubic-bezier(.4,0,.2,1);
+}
+.check-circle::after {
+  content: '';
+  position: absolute;
+  left: 6px; top: 3px;
+  width: 6px; height: 10px;
+  border: 1.5px solid #fff;
+  border-top: none; border-left: none;
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.check-num {
+  font-size: 10px;
+  font-weight: 700;
+  color: #d0ccc5;
+  flex-shrink: 0;
+  width: 12px;
+  margin-top: 4px;
+  text-align: center;
+}
+.check-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  transition: color 0.2s;
+  flex: 1;
+}
+
+/* ── Pitch card ── */
+.pitch-card {
+  margin: 0 16px 12px;
+  background: var(--accent);
+  border-radius: 20px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.pitch-card::before {
+  content: '"';
+  position: absolute;
+  right: 16px;
+  top: -10px;
+  font-family: 'DM Serif Display', serif;
+  font-size: 120px;
+  color: rgba(0,0,0,0.08);
+  line-height: 1;
+  pointer-events: none;
+}
+.pitch-eyebrow {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(0,0,0,0.45);
+  margin-bottom: 10px;
+}
+.pitch-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  line-height: 1.35;
+  color: var(--ink);
+  letter-spacing: -0.3px;
+}
+.pitch-chain {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.chain-node {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.1);
+  color: rgba(0,0,0,0.5);
+}
+.chain-node.hero-node {
+  background: var(--ink);
+  color: #fff;
+}
+.chain-arrow { font-size: 9px; color: rgba(0,0,0,0.3); }
+
+/* ── Tags / target clients ── */
+.clients-card {
+  margin: 0 16px 12px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+}
+.clients-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  letter-spacing: -0.3px;
+  margin-bottom: 14px;
+}
+.clients-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.client-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-align: center;
+}
+.client-chip.primary {
+  background: var(--ink);
+  color: #fff;
+}
+.client-chip.secondary {
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+/* ── Milestone card ── */
+.milestone-card {
+  margin: 0 16px 12px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.milestone-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 4px var(--accent-dim);
+}
+.milestone-date {
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+}
+.milestone-desc {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* Animate in */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-card { animation: fadeUp 0.5s ease both; }
+.chart-card { animation: fadeUp 0.5s 0.08s ease both; }
+.streams-card { animation: fadeUp 0.5s 0.14s ease both; }
+.checklist-card { animation: fadeUp 0.5s 0.2s ease both; }
+.pitch-card { animation: fadeUp 0.5s 0.26s ease both; }
+.clients-card { animation: fadeUp 0.5s 0.32s ease both; }
+.milestone-card { animation: fadeUp 0.5s 0.38s ease both; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-eyebrow">Goals Dashboard</div>
+    <h1 class="header-title">Mourya<br><em>Dandu</em></h1>
+    <div class="header-date">June 2026 &mdash; Jun 2027</div>
+  </div>
+
+  <!-- Hero income -->
+  <div class="hero-card">
+    <div class="hero-eyebrow">Monthly Income</div>
+    <div class="hero-numbers">
+      <span class="hero-current">&#x20B9;2.7L</span>
+      <span class="hero-arrow">&#x2192;</span>
+      <span class="hero-target">&#x20B9;8L</span>
+    </div>
+    <div class="hero-sub">current &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; target</div>
+    <div class="hero-progress">
+      <div class="ring-wrap">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle class="ring-bg" cx="26" cy="26" r="22"/>
+          <circle class="ring-fill" cx="26" cy="26" r="22"/>
+        </svg>
+        <div class="ring-label">36%</div>
+      </div>
+      <div class="hero-progress-text">
+        <div class="hero-progress-pct">36% of target reached</div>
+        <div class="hero-progress-gap">&#x20B9;4.8L gap to close in 12 months</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="section-label">Trajectory</div>
+  <div class="chart-card">
+    <div class="chart-card-header">
+      <div class="chart-card-title">Income Path</div>
+      <div class="chart-card-badge">+3&times; by Jun '27</div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="incomeChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Streams -->
+  <div class="section-label">Current Streams</div>
+  <div class="streams-card">
+    <div class="stream-item">
+      <div class="stream-top">
+        <span class="stream-name">Personal shoots &amp; editorial</span>
+        <span class="stream-amount">&#x20B9;20L/yr</span>
+      </div>
+      <div class="track"><div class="track-fill" style="width:62.5%; animation-delay:0.3s"></div></div>
+    </div>
+    <div class="stream-item">
+      <div class="stream-top">
+        <span class="stream-name">Teaching (10 hrs/wk)</span>
+        <span class="stream-amount">&#x20B9;90k/mo</span>
+      </div>
+      <div class="track"><div class="track-fill" style="width:34%; animation-delay:0.4s; background:#888;"></div></div>
+    </div>
+    <div class="stream-item">
+      <div class="stream-top">
+        <span class="stream-name">Mode Studio</span>
+        <span class="stream-amount">&#x20B9;12L/yr</span>
+      </div>
+      <div class="track"><div class="track-fill" style="width:37.5%; animation-delay:0.5s; background:#bbb;"></div></div>
+    </div>
+  </div>
+
+  <!-- 90-day priorities -->
+  <div class="section-label">90-Day Priorities</div>
+  <div class="checklist-card">
+    <div class="checklist-header">
+      <div class="checklist-title">The Stack</div>
+      <div class="checklist-progress-text" id="checkProgress">0 of 5 done</div>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-circle"></div>
+      <span class="check-num">1</span>
+      <span class="check-text">Update portfolio &mdash; commercial reel + stills for brand clients, not editorial</span>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-circle"></div>
+      <span class="check-num">2</span>
+      <span class="check-text">Relaunch mouryadandu.com as creative director, not photographer for hire</span>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-circle"></div>
+      <span class="check-num">3</span>
+      <span class="check-text">Build Mode Studio deck &mdash; 3&ndash;4 campaign concepts for target brands</span>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-circle"></div>
+      <span class="check-num">4</span>
+      <span class="check-text">Start conversations with brand CDs directly &mdash; bypass agencies</span>
+    </div>
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-circle"></div>
+      <span class="check-num">5</span>
+      <span class="check-text">Time outreach around Raam Reddy series release &mdash; make it a credibility moment</span>
+    </div>
+  </div>
+
+  <!-- Pitch -->
+  <div class="section-label">The Pitch</div>
+  <div class="pitch-card">
+    <div class="pitch-eyebrow">Mode Studio</div>
+    <div class="pitch-text">Creative direction + celebrity access + world-building + delivery</div>
+    <div class="pitch-chain">
+      <span class="chain-node">Brand</span>
+      <span class="chain-arrow">&#x2192;</span>
+      <span class="chain-node">Agency</span>
+      <span class="chain-arrow">&#x2192;</span>
+      <span class="chain-node">Prod. House</span>
+      <span class="chain-arrow">&#x2192;</span>
+      <span class="chain-node">Photographer</span>
+      <span class="chain-arrow">&nbsp;=&nbsp;</span>
+      <span class="chain-node hero-node">You</span>
+    </div>
+  </div>
+
+  <!-- Target clients -->
+  <div class="section-label">Target Clients</div>
+  <div class="clients-card">
+    <div class="clients-title">Dream Roster</div>
+    <div class="clients-grid">
+      <div class="client-chip primary">Nike</div>
+      <div class="client-chip primary">Adidas</div>
+      <div class="client-chip primary">Coca-Cola</div>
+      <div class="client-chip secondary">Global lifestyle brands</div>
+      <div class="client-chip secondary">Culture &amp; fashion brands</div>
+    </div>
+  </div>
+
+  <!-- Milestone -->
+  <div class="section-label">Key Milestone</div>
+  <div class="milestone-card">
+    <div class="milestone-dot"></div>
+    <div>
+      <div class="milestone-date">December 2026</div>
+      <div class="milestone-desc">Raam Reddy mini-series release &mdash; peak outreach window</div>
+    </div>
+  </div>
+
+</div><!-- end .app -->
+
+<script>
+// Checklist persistence
+const KEY = 'goals_v2';
+function loadState() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function saveState() {
+  const items = document.querySelectorAll('.check-item');
+  localStorage.setItem(KEY, JSON.stringify([...items].map(el => el.classList.contains('done'))));
+}
+function updateProgress() {
+  const items = document.querySelectorAll('.check-item');
+  const done = [...items].filter(el => el.classList.contains('done')).length;
+  document.getElementById('checkProgress').textContent = done + ' of ' + items.length + ' done';
+}
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  saveState();
+  updateProgress();
+}
+(function() {
+  const state = loadState();
+  document.querySelectorAll('.check-item').forEach((el, i) => { if (state[i]) el.classList.add('done'); });
+  updateProgress();
+})();
+
+// Chart
+const ctx = document.getElementById('incomeChart').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: ["Now", "Q3 '26", "Q4 '26", "Q1 '27", "Jun '27"],
+    datasets: [{
+      data: [2.7, 3.5, 5.0, 6.5, 7.8],
+      borderColor: '#0d0d0d',
+      backgroundColor: (ctx) => {
+        const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 140);
+        g.addColorStop(0, 'rgba(13,13,13,0.12)');
+        g.addColorStop(1, 'rgba(13,13,13,0)');
+        return g;
+      },
+      borderWidth: 2,
+      pointRadius: [5, 4, 4, 4, 6],
+      pointBackgroundColor: ['#0d0d0d','#0d0d0d','#0d0d0d','#0d0d0d','#c8a96e'],
+      pointBorderWidth: 0,
+      fill: true,
+      tension: 0.42,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#0d0d0d',
+        titleColor: 'rgba(255,255,255,0.5)',
+        bodyColor: '#fff',
+        padding: 10,
+        cornerRadius: 8,
+        callbacks: { label: c => '  ₹' + c.parsed.y + 'L / mo' }
+      }
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: { font: { size: 10, family: 'DM Sans' }, color: '#aaa' }
+      },
+      y: {
+        min: 0, max: 9,
+        grid: { color: 'rgba(0,0,0,0.04)', drawTicks: false },
+        border: { display: false },
+        ticks: { font: { size: 10, family: 'DM Sans' }, color: '#aaa', padding: 6, callback: v => v === 0 ? '' : '₹' + v + 'L' }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
